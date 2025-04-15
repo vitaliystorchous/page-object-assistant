@@ -8,7 +8,6 @@ export function validateConfig(config: Record<string, any>): Record<string, any>
     'output',
     'open',
     'noPrompt',
-    'maxNameSegments',
     'createBaseApp',
     'createBasePageObject',
     'createApp',
@@ -30,10 +29,6 @@ export function validateConfig(config: Record<string, any>): Record<string, any>
 
   if (config.editor && !['default', 'vscode', 'jetbrains'].includes(config.editor)) {
     errors.push(`Invalid value for 'editor': must be 'default', 'vscode', or 'jetbrains'`);
-  }
-
-  if (config.maxNameSegments && (typeof config.maxNameSegments !== 'number' || config.maxNameSegments <= 0)) {
-    errors.push(`Invalid value for 'maxNameSegments': must be a positive number`);
   }
 
   if (errors.length > 0) {
