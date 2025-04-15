@@ -1,9 +1,9 @@
 {
   "editor": "vscode",
   "createBaseApp": true,
-  "createBasePageObject": true,
   "createApp": true,
   "extendBaseApp": true,
+  "createBasePageObject": true,
   "createPageObject": true,
   "extendBasePageObject": true,
   "initPageInApp": true,

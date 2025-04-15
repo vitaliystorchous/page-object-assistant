@@ -6,7 +6,6 @@ export interface PoaOptions {
   open?: boolean;
   noPrompt: boolean;
   config: string;
-  maxNameSegments: number;
   app?: string;
   createBaseApp?: boolean;
   createBasePageObject?: boolean;

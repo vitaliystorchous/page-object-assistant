@@ -1,23 +1,29 @@
-import { pascalCase } from "change-case";
 import path from "path";
 import fg from 'fast-glob';
 import { ICONS } from "../../constants/icons";
+import { Project } from 'ts-morph';
 
-export function getPOInfo(segments: string[], app: string, maxNameSegments = 3, dynamicIndexes: number[]): {
+export function getPOInfo(segments: string[], app: string, dynamicIndexes: number[]): {
+  appProperty?: string;
   route: string;
   filePath: string;
+} & ({
   className: string;
-  fileExists: boolean;
-} {
+  fileExists: true;
+} | {
+  className: undefined;
+  fileExists: false;
+}) {
+  const segemntsCopy = [...segments]
   for (const dynamicIndex of dynamicIndexes) {
-    segments[dynamicIndex] = `[dynamic]`
+    segemntsCopy[dynamicIndex] = `[dynamic]`
   }
   
   const relativeRegexPath = [
     'page-objects',
     'apps',
     app,
-    ...segments.map(segment => segment === '[dynamic]' ? '[[]*[]]' : segment),
+    ...segemntsCopy.map(segment => segment === '[dynamic]' ? '[[]*[]]' : segment),
     'page.ts'
   ].join('/')
   const foundFiles = fg.sync(relativeRegexPath)
@@ -30,32 +36,47 @@ export function getPOInfo(segments: string[], app: string, maxNameSegments = 3, 
     process.exit(1);
   } else if (foundFiles.length === 1) {
     const foundFile = path.resolve(foundFiles[0]);
+    const filePath = path.resolve(process.cwd(), foundFile)
     const staticSegments = foundFile
       .split(path.sep)
       .slice(0, -1)
-      .slice(-segments.length)
-    const nameSegments = staticSegments.slice(-maxNameSegments);
-    const className = pascalCase(nameSegments.join('/')) + 'Page';
-    return {
-      route: '/' + staticSegments.join('/'),
-      filePath: path.resolve(process.cwd(), foundFile),
-      className,
-      fileExists: true,
-    };
+      .slice(-segemntsCopy.length)
+    const project = new Project()
+    const sourceFile = project.addSourceFileAtPath(filePath)
+    const classes = sourceFile.getClasses()
+    if (classes.length > 1) {
+      console.error(`${ICONS.failed} Page object file contains more than one class declaration`);
+      console.error(`  File: ${filePath}`);
+      console.error(`  Classes: ${classes.map(_class => _class.getName()).join(', ')}`);
+      console.error(`${ICONS.bot} Make sure page object file contains only one class declaration`);
+      process.exit(1);
+    } else if (classes.length === 0) {
+      console.error(`${ICONS.failed} Page object file does not contain class declaration`);
+      console.error(`  File: ${filePath}`);
+      console.error(`${ICONS.bot} Make sure page object file contains class declaration`);
+      process.exit(1);
+    } else {
+      const className = classes[0].getName()!;
+      return {
+        route: '/' + staticSegments.join('/'),
+        filePath,
+        className,
+        fileExists: true,
+      };
+    }
   } else {
-    const nameSegments = segments.slice(-maxNameSegments);
     const relativeDynamicPath = [
       'page-objects',
       'apps',
       app,
-      ...segments,
+      ...segemntsCopy,
       'page.ts'
     ].join('/')
     const fullRegexPath = path.join(process.cwd(), relativeDynamicPath)
     return {
-      route: '/' + segments.join('/'),
+      route: '/' + segemntsCopy.join('/'),
       filePath: fullRegexPath,
-      className: pascalCase(nameSegments.join('/')) + 'Page',
+      className: undefined,
       fileExists: false,
     };
   }

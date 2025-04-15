@@ -10,9 +10,14 @@ export async function initializePageInApp(appClassPath: string, pageObjectPath: 
   const appClass = appClassSource.getClass(() => true);
   const pagePropertyName = camelCase(className);
   const alreadyInitialized = appClass?.getInstanceProperty(pagePropertyName);
-  const appClassName = appClass?.getName()
 
-  if (!alreadyInitialized) {
+  if (!alreadyInitialized && appClass) {
+    const appClassName = appClass.getName()
+    if (!appClassName) {
+      console.error(`${ICONS.failed} App class does not have a name.`)
+      console.error(`${ICONS.bot} Check the app class to make sure it has a name: ${appClassPath}`)
+      process.exit(1)
+    }
     if (shouldInitialize === undefined) {
       shouldInitialize = await inquirer.confirm({
         message: `${ICONS.bot} ${className} is not initialized in the ${appClassName} class. Do you want to add it?`,
@@ -31,9 +36,11 @@ export async function initializePageInApp(appClassPath: string, pageObjectPath: 
         moduleSpecifier: relativePOPath,
       });
 
-      appClass?.addProperty({
+      const properties = appClass.getProperties();
+
+      appClass?.insertProperty(properties.length, {
         name: pagePropertyName,
-        initializer: `new ${className}()`
+        initializer: `new ${className}()`,
       });
 
       await appClassSource.save();
