@@ -16,6 +16,7 @@ import { initializePageInApp } from '../utils/initialize-page-in-app';
 import * as inquirer from '@inquirer/prompts';
 import { resolveDynamicPathTemplate } from '../utils/resolve-dynamic-path-template';
 import { createPageObject } from '../utils/create-page-object';
+import { kebabCase } from 'change-case';
 
 export async function runFindCommand(url: string, cliOptions: PoaOptions) {
   const configOptions = loadConfig(cliOptions.config);
@@ -57,24 +58,27 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
   if (!app) {
     console.log(`${ICONS.search} No app detected from URL.`);
     let answer = await inquirer.search({
-      message: `${ICONS.bot} Select existing or create new app for this page:`,
+      message: knownApps.length > 0
+        ? `${ICONS.bot} Select existing or create new app for this page:`
+        : `${ICONS.bot} Create new app for this page:`,
       source: (term) => {
         if (term) {
+          const termKebabCase = kebabCase(term);
           let exactMatchExists = false;
           const filteredKnownApps = knownApps.filter((item) => {
-            if (item.includes(term)) {
-              if (item === term) exactMatchExists = true;
+            if (item.includes(termKebabCase)) {
+              if (item === termKebabCase) exactMatchExists = true;
               return true;
             }
           });
           if (filteredKnownApps.length > 0) {
             if (exactMatchExists) {
-              return [term, ...filteredKnownApps.filter((item) => item !== term)]
+              return [termKebabCase, ...filteredKnownApps.filter((item) => item !== termKebabCase)]
             } else {
-              return [`New app: ${term}`, ...filteredKnownApps]
+              return [`New app: ${termKebabCase}`, ...filteredKnownApps]
             }
           } else {
-            return [`New app: ${term}`];
+            return [`New app: ${termKebabCase}`];
           }
         } else {
           return knownApps;
@@ -174,7 +178,9 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
       });
     }
 
-    await initializePageInApp(appClassPath, result.filePath, result.className, options.initPageInApp);
+    if (fs.existsSync(appClassPath)) {
+      await initializePageInApp(appClassPath, result.filePath, result.className, options.initPageInApp);
+    }
     }
   }
 
@@ -194,7 +200,9 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
         className
       } = await createPageObject(segments, dynamicIndexes, result.filePath, basePageObjectPath, options)
 
-      await initializePageInApp(appClassPath, result.filePath, className, options.initPageInApp);
+      if (fs.existsSync(appClassPath)) {
+        await initializePageInApp(appClassPath, result.filePath, className, options.initPageInApp);
+      }
 
       if (options.open === undefined) {
         options.open = await inquirer.confirm({
