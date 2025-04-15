@@ -15,6 +15,7 @@ import { createBaseClass } from '../utils/create-base-class';
 import { initializePageInApp } from '../utils/initialize-page-in-app';
 import * as inquirer from '@inquirer/prompts';
 import { resolveDynamicPathTemplate } from '../utils/resolve-dynamic-path-template';
+import { createPageObject } from '../utils/create-page-object';
 
 export async function runFindCommand(url: string, cliOptions: PoaOptions) {
   const configOptions = loadConfig(cliOptions.config);
@@ -23,14 +24,11 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
     ...cliOptions,
     format: cliOptions.format || configOptions.format || 'plain',
     editor: cliOptions.editor || configOptions.editor || 'default',
-    maxNameSegments: cliOptions.maxNameSegments || configOptions.maxNameSegments || 3,
   };
 
   const parsedUrl = new URL(url);
 
   const { segments, dynamicIndexes } = await resolveDynamicPathTemplate(url);
-
-  let finalPathSegments: string[] = [...segments];
 
   let app = options.app;
   const appsRoot = path.resolve('page-objects', 'apps');
@@ -128,7 +126,7 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
   const appClassPath = path.resolve('page-objects', 'apps', app!, 'app.ts');
   await createAppClass(app!, appClassPath, baseAppClassPath, options.createApp, options.extendBaseApp);
 
-  const result = getPOInfo(finalPathSegments, app, options.maxNameSegments, dynamicIndexes);
+  const result = getPOInfo(segments, app, dynamicIndexes);
 
   if (options.output) {
     writeObjectToJsonFile(result, options.output);
@@ -192,47 +190,11 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
     }
 
     if (shouldCreate) {
-      // Ask for param names only when file does not exist
-      for (const index of dynamicIndexes) {
-        const defaultName = `param${index + 1}`;
-        const name = await inquirer.input({
-          message: `${ICONS.bot} Enter name for dynamic segment "${segments[index]}":`,
-          default: defaultName
-        });
-        finalPathSegments[index] = `[${name}]`;
-      }
-  
-      const result = getPOInfo(finalPathSegments, app, options.maxNameSegments, []);
-      fs.mkdirSync(path.dirname(result.filePath), { recursive: true });
+      const {
+        className
+      } = await createPageObject(segments, dynamicIndexes, result.filePath, basePageObjectPath, options)
 
-      const relativeImportPath = path.relative(path.dirname(result.filePath), path.resolve('page-objects', 'page-object.ts')).replace(/\\/g, '/').replace(/\.ts$/, '');
-      if (options.extendBasePageObject === undefined && fs.existsSync(basePageObjectPath)) {
-        options.extendBasePageObject = await inquirer.confirm({
-          message: `${ICONS.bot} Do you want this page object to extend base PageObject class?`,
-          default: true,
-        });
-      }
-
-      const project = new Project();
-      const sourceFile = project.createSourceFile(result.filePath, '', { overwrite: true });
-
-      if (options.extendBasePageObject) {
-        sourceFile.addImportDeclaration({
-          namedImports: ['PageObject'],
-          moduleSpecifier: relativeImportPath
-        });
-      }
-
-      sourceFile.addClass({
-        name: result.className,
-        isExported: true,
-        extends: options.extendBasePageObject ? 'PageObject' : undefined,
-      });
-
-      await sourceFile.save();
-      console.log(`${ICONS.write} ${result.className} created at: ${result.filePath}`);
-
-      await initializePageInApp(appClassPath, result.filePath, result.className, options.initPageInApp);
+      await initializePageInApp(appClassPath, result.filePath, className, options.initPageInApp);
 
       if (options.open === undefined) {
         options.open = await inquirer.confirm({

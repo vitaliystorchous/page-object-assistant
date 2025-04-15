@@ -7,7 +7,7 @@ export function printResult(result: ReturnType<typeof getPOInfo>, format: 'json'
   } else {
     console.log(`${ICONS.search} Route:         ${result.route}`);
     console.log(`${ICONS.folder} File Path:     ${result.filePath}`);
-    console.log(`${ICONS.tag} Class Name:    ${result.className}`);
+    if (result.className) console.log(`${ICONS.tag} Class Name:    ${result.className}`);
     console.log(`${result.fileExists ? ICONS.passed : ICONS.failed} File Exists:   ${result.fileExists}`);
   }
 }
