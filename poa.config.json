@@ -1,11 +1,8 @@
 {
   "editor": "vscode",
-  "createBaseApp": true,
-  "createApp": true,
-  "extendBaseApp": true,
-  "createBasePageObject": true,
   "createPageObject": true,
-  "extendBasePageObject": true,
-  "initPageInApp": true,
+  "useBasePageObjectClass": true,
+  "useAppClass": true,
+  "useBaseAppClass": true,
   "open": true
 }

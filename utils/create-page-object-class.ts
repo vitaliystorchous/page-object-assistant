@@ -5,14 +5,15 @@ import path from "path";
 import { PoaOptions } from "../interfaces/poa-options";
 import { Project } from "ts-morph";
 import { pascalCase } from "change-case";
+import { basePageObjectPath } from "../constants/paths";
 
 export async function createPageObject(
   segments: string[],
   dynamicIndexes: number[],
   filePath: string,
-  basePageObjectPath: string,
   options: PoaOptions,
 ) {
+  const project = new Project();
   // Ask for param names only when file does not exist
   for (const index of dynamicIndexes) {
     const defaultName = `param${index + 1}`;
@@ -25,23 +26,7 @@ export async function createPageObject(
 
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
 
-  const relativeImportPath = path.relative(path.dirname(filePath), path.resolve('page-objects', 'page-object.ts')).replace(/\\/g, '/').replace(/\.ts$/, '');
-  if (options.extendBasePageObject === undefined && fs.existsSync(basePageObjectPath)) {
-    options.extendBasePageObject = await inquirer.confirm({
-      message: `${ICONS.bot} Do you want this page object to extend base PageObject class?`,
-      default: true,
-    });
-  }
-
-  const project = new Project();
   const sourceFile = project.createSourceFile(filePath, '', { overwrite: true });
-
-  if (options.extendBasePageObject) {
-    sourceFile.addImportDeclaration({
-      namedImports: ['PageObject'],
-      moduleSpecifier: relativeImportPath
-    });
-  }
 
   const suggestedClassNames: string[] = []
   const reversedSegments = [...segments].reverse()
@@ -73,11 +58,41 @@ export async function createPageObject(
       }
     }
   })
+  
+  if (options.useBasePageObjectClass === undefined) {
+    options.useBasePageObjectClass = await inquirer.confirm({
+      message: `${ICONS.bot} Do you it to extend base PageObject class?`,
+      default: true,
+    });
+  }
+
+  if (options.useBasePageObjectClass) {
+    const pageObjectSourceFile = fs.existsSync(basePageObjectPath)
+      ? project.addSourceFileAtPath(basePageObjectPath)
+      : project.createSourceFile(basePageObjectPath, '', { overwrite: true });
+    
+    if (!pageObjectSourceFile.getClass("PageObject")) {
+      pageObjectSourceFile.addClass({
+        name: "PageObject",
+        isExported: true,
+        isAbstract: true,
+        docs: ["Common methods for all page objects can go here"]
+      });
+      await pageObjectSourceFile.save();
+      console.log(`${ICONS.write} Base "PageObject" class created at: ${basePageObjectPath}`);
+    }
+
+    const relativeImportPath = path.relative(path.dirname(filePath), path.resolve('page-objects', 'page-object.ts')).replace(/\\/g, '/').replace(/\.ts$/, '');
+    sourceFile.addImportDeclaration({
+      namedImports: ['PageObject'],
+      moduleSpecifier: relativeImportPath
+    });
+  }
 
   sourceFile.addClass({
     name: className,
     isExported: true,
-    extends: options.extendBasePageObject ? 'PageObject' : undefined,
+    extends: options.useBasePageObjectClass ? 'PageObject' : undefined,
   });
 
   await sourceFile.save();
