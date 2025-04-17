@@ -4,16 +4,13 @@ export function validateConfig(config: Record<string, any>): Record<string, any>
   const validKeys = [
     'format',
     'editor',
-    'createPageObject',
     'output',
     'open',
     'noPrompt',
-    'createBaseApp',
-    'createBasePageObject',
-    'createApp',
-    'extendBaseApp',
-    'extendBasePageObject',
-    'initPageInApp',
+    'createPageObject',
+    'useBasePageObjectClass',
+    'useAppClass',
+    'useBaseAppClass',
   ];
   const errors: string[] = [];
 

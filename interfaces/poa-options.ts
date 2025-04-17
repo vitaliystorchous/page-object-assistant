@@ -1,16 +1,12 @@
 export interface PoaOptions {
   format: 'plain' | 'json';
-  editor: 'default' | 'vscode' | 'jetbrains';
-  createPageObject: boolean;
-  output: string;
+  editor?: 'default' | 'vscode' | 'jetbrains';
+  createPageObject?: boolean;
+  useBasePageObjectClass?: boolean;
+  useAppClass?: boolean;
+  useBaseAppClass?: boolean;
+  output?: string;
   open?: boolean;
-  noPrompt: boolean;
-  config: string;
-  app?: string;
-  createBaseApp?: boolean;
-  createBasePageObject?: boolean;
-  createApp?: boolean;
-  extendBaseApp?: boolean;
-  extendBasePageObject?: boolean;
-  initPageInApp?: boolean;
+  noPrompt?: boolean;
+  config?: string;
 }
