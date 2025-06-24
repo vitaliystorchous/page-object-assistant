@@ -28,7 +28,7 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
 
   const { segments, dynamicIndexes } = await resolveDynamicPathTemplate(url);
 
-  const appsRoot = path.resolve('page-objects', 'apps');
+  const appsRoot = path.resolve('page-objects');
   const createdApps = fs.existsSync(appsRoot)
     ? fs.readdirSync(appsRoot).filter(name => fs.statSync(path.join(appsRoot, name)).isDirectory())
     : [];

@@ -21,7 +21,6 @@ export function getPOInfo(segments: string[], app: string, dynamicIndexes: numbe
   
   const relativeRegexPath = [
     'page-objects',
-    'apps',
     app,
     ...segemntsCopy.map(segment => segment === '[dynamic]' ? '[[]*[]]' : segment),
     'page.ts'
@@ -67,7 +66,6 @@ export function getPOInfo(segments: string[], app: string, dynamicIndexes: numbe
   } else {
     const relativeDynamicPath = [
       'page-objects',
-      'apps',
       app,
       ...segemntsCopy,
       'page.ts'
