@@ -112,7 +112,8 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
 
     if (options.createPageObject) {
       const {
-        className
+        className,
+        filePath,
       } = await createPageObject(segments, dynamicIndexes, result.filePath, options)
 
       if (options.useAppClass === undefined) {
@@ -121,7 +122,7 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
         })
       }
       if (options.useAppClass) {
-        await initializePageInApp(app, result.filePath, className, options);
+        await initializePageInApp(app, filePath, className, options);
       }
 
       if (options.open === undefined) {
@@ -131,7 +132,7 @@ export async function runFindCommand(url: string, cliOptions: PoaOptions) {
       }
 
       if (options.open) {
-        openFileInIDE(result.filePath, options.editor);
+        openFileInIDE(filePath, options.editor);
       }
     } else {
       console.log(`${ICONS.hint} File not created.`);
