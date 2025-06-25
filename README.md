@@ -51,14 +51,13 @@ Poa uses a **folder-based routing pattern**, just like modern front-end framewor
 
 ```
 page-objects/
-└── apps/
-    └── galaxy/
-        ├── app.ts
-        └── projects/
-            └── [projectId]/
-                └── users/
-                    └── [userId]/
-                        └── page.ts
+└── galaxy/
+    ├── app.ts
+    └── projects/
+        └── [projectId]/
+            └── users/
+                └── [userId]/
+                    └── page.ts
 ```
 
 ---

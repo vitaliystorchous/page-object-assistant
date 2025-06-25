@@ -24,6 +24,11 @@ export async function createPageObject(
     segments[index] = `[${name}]`;
   }
 
+  for (let i = 0; i <= segments.length; i++) {
+    filePath = path.dirname(filePath);
+  }
+  filePath = path.join(filePath, ...segments, 'page.ts');
+
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
 
   const sourceFile = project.createSourceFile(filePath, '', { overwrite: true });
@@ -99,6 +104,7 @@ export async function createPageObject(
   console.log(`${ICONS.write} ${className} created at: ${filePath}`);
 
   return {
-    className
+    className,
+    filePath,
   }
 }
